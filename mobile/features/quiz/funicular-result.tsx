@@ -1,9 +1,12 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { Button, FunicularScene } from "@/components";
 import { useFunicularAnimation } from "@/hooks";
 import type { QuizResult } from "@/interface";
+
+import { GricArrivalModal } from "./gric-arrival-modal";
 
 const messages = [
 	"quiz.funicular.0",
@@ -28,6 +31,20 @@ export const FunicularResult = ({
 	const { t } = useTranslation();
 	const { progress, showReview, moving, track, skipAnimation, openReview } =
 		useFunicularAnimation(result.score, { celebrate: true });
+	const [arrivalVisible, setArrivalVisible] = useState(false);
+	const arrivalOpenedRef = useRef(false);
+
+	useEffect(() => {
+		if (moving || showReview || arrivalOpenedRef.current) {
+			return;
+		}
+		arrivalOpenedRef.current = true;
+		setArrivalVisible(true);
+	}, [moving, showReview]);
+
+	const closeArrival = useCallback(() => {
+		setArrivalVisible(false);
+	}, []);
 
 	if (showReview) {
 		return (
@@ -103,6 +120,8 @@ export const FunicularResult = ({
 					<Button label={t("quiz.finish")} onPress={onFinish} />
 				</View>
 			</View>
+
+			<GricArrivalModal visible={arrivalVisible} onClose={closeArrival} />
 		</View>
 	);
 };
