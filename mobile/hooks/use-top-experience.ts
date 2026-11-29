@@ -13,8 +13,10 @@ import {
 	formatDeltaLabel,
 	getCountdownParts,
 	hasPassedNoon,
-	isInsideTimingWindow,
+	isInsideChallengeEntryWindow,
 	msUntil,
+	TIMING_ENTRY_CLOSE_MS,
+	TIMING_MODAL_EXPIRE_MS,
 	TIMING_WINDOW_MS,
 } from "@/utils/noon";
 import { enqueueOutbox } from "@/utils/storage";
@@ -24,6 +26,7 @@ import { useServerNow } from "./use-server-now";
 import { useSettings } from "./use-settings";
 
 export type TopMode = "experience" | "challenge";
+type FireOverlayPhase = "armed" | "fired";
 
 export const useTopExperience = () => {
 	const { identity, bootstrap, clockSync, isOnline, refreshBootstrap } =
@@ -40,10 +43,13 @@ export const useTopExperience = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [challengeArmed, setChallengeArmed] = useState(false);
 	const [challengeAborted, setChallengeAborted] = useState(false);
+	const [challengeExpired, setChallengeExpired] = useState(false);
 	const [sheetEligible, setSheetEligible] = useState(false);
 	const [autoFireChecked, setAutoFireChecked] = useState(false);
 	const [autoFired, setAutoFired] = useState(false);
 	const [fireOverlayVisible, setFireOverlayVisible] = useState(false);
+	const [fireOverlayPhase, setFireOverlayPhase] =
+		useState<FireOverlayPhase>("fired");
 	const [experienceInfoVisible, setExperienceInfoVisible] = useState(false);
 	const [challengeInfoVisible, setChallengeInfoVisible] = useState(false);
 
@@ -62,7 +68,8 @@ export const useTopExperience = () => {
 			? { hours: "--", minutes: "--", seconds: "--", totalSeconds: 0 }
 			: getCountdownParts(remainingMs);
 	const noonPassed = noonMs != null && hasPassedNoon(nowMs, noonMs);
-	const inWindow = noonMs != null && isInsideTimingWindow(nowMs, noonMs);
+	const inEntryWindow =
+		noonMs != null && isInsideChallengeEntryWindow(nowMs, noonMs);
 	const beforeWindow = noonMs != null && nowMs < noonMs - TIMING_WINDOW_MS;
 
 	// After noon, bootstrap may still have nextNoonAt === todayNoonAt until refreshed.
@@ -117,6 +124,7 @@ export const useTopExperience = () => {
 		setAutoFired(true);
 		void (async () => {
 			await markAutoFiredToday(localDate);
+			setFireOverlayPhase("fired");
 			setFireOverlayVisible(true);
 			await cannon.fire();
 			setSheetEligible(true);
@@ -142,6 +150,7 @@ export const useTopExperience = () => {
 			) {
 				setChallengeArmed(false);
 				setChallengeAborted(true);
+				setFireOverlayVisible(false);
 			}
 		};
 		const sub = AppState.addEventListener("change", onChange);
@@ -153,8 +162,11 @@ export const useTopExperience = () => {
 		setLocalDeltaLabel(null);
 		setTimingError(null);
 		setChallengeAborted(false);
+		setChallengeExpired(false);
 		tapLockedRef.current = false;
 		setChallengeArmed(true);
+		setFireOverlayPhase("armed");
+		setFireOverlayVisible(true);
 	}, []);
 
 	const openExperienceInfo = useCallback(() => {
@@ -168,7 +180,10 @@ export const useTopExperience = () => {
 
 	const closeFireOverlay = useCallback(() => {
 		setFireOverlayVisible(false);
-	}, []);
+		if (challengeArmed && !tapLockedRef.current) {
+			setChallengeArmed(false);
+		}
+	}, [challengeArmed]);
 
 	const openChallengeInfo = useCallback(() => {
 		setChallengeInfoVisible(true);
@@ -183,7 +198,7 @@ export const useTopExperience = () => {
 			openChallengeInfo();
 			return;
 		}
-		if (isInsideTimingWindow(estimateServerNowMs(offsetMs), noonMs)) {
+		if (isInsideChallengeEntryWindow(estimateServerNowMs(offsetMs), noonMs)) {
 			setMode("challenge");
 			armChallenge();
 			return;
@@ -192,10 +207,20 @@ export const useTopExperience = () => {
 	}, [armChallenge, noonMs, offsetMs, openChallengeInfo]);
 
 	useEffect(() => {
-		if (!inWindow && challengeArmed) {
-			setChallengeArmed(false);
+		if (
+			!challengeArmed ||
+			noonMs == null ||
+			tapLockedRef.current ||
+			fireOverlayPhase !== "armed"
+		) {
+			return;
 		}
-	}, [challengeArmed, inWindow]);
+		if (nowMs >= noonMs + TIMING_MODAL_EXPIRE_MS) {
+			setChallengeArmed(false);
+			setFireOverlayVisible(false);
+			setChallengeExpired(true);
+		}
+	}, [challengeArmed, fireOverlayPhase, noonMs, nowMs]);
 
 	const submitTap = useCallback(async () => {
 		if (
@@ -207,14 +232,19 @@ export const useTopExperience = () => {
 		) {
 			return;
 		}
-		if (!isInsideTimingWindow(estimateServerNowMs(offsetMs), noonMs)) {
-			setTimingError(`Prozor ±${TIMING_WINDOW_MS / 1000} s je zatvoren.`);
+
+		const estimatedNow = estimateServerNowMs(offsetMs);
+		if (estimatedNow >= noonMs + TIMING_MODAL_EXPIRE_MS) {
+			setChallengeArmed(false);
+			setFireOverlayVisible(false);
+			setChallengeExpired(true);
 			return;
 		}
 
 		tapLockedRef.current = true;
 		setIsSubmitting(true);
 		setTimingError(null);
+		setChallengeExpired(false);
 
 		const clientAttemptId = Crypto.randomUUID();
 		const tapClientMs = Date.now();
@@ -223,6 +253,7 @@ export const useTopExperience = () => {
 		const label = formatDeltaLabel(deltaMs);
 		setLocalDeltaLabel(label);
 
+		setFireOverlayPhase("fired");
 		setFireOverlayVisible(true);
 		await cannon.fire();
 
@@ -318,10 +349,11 @@ export const useTopExperience = () => {
 		countdownParts,
 		remainingMs,
 		noonPassed,
-		inWindow,
+		inEntryWindow,
 		beforeWindow,
 		challengeArmed,
 		challengeAborted,
+		challengeExpired,
 		armChallenge,
 		submitTap,
 		openExperienceInfo,
@@ -331,6 +363,7 @@ export const useTopExperience = () => {
 		openChallengeInfo,
 		closeChallengeInfo,
 		fireOverlayVisible,
+		fireOverlayPhase,
 		closeFireOverlay,
 		selectChallengeMode,
 		isSubmitting,
@@ -344,5 +377,6 @@ export const useTopExperience = () => {
 		refreshBootstrap,
 		autoFired,
 		isOnline,
+		entryCloseSeconds: TIMING_ENTRY_CLOSE_MS / 1000,
 	};
 };

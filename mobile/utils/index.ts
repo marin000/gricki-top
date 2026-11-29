@@ -24,9 +24,12 @@ export {
 	formatDeltaLabel,
 	getCountdownParts,
 	hasPassedNoon,
+	isInsideChallengeEntryWindow,
 	isInsideTimingWindow,
 	msUntil,
 	resolveCountdownTargetMs,
+	TIMING_ENTRY_CLOSE_MS,
+	TIMING_MODAL_EXPIRE_MS,
 	TIMING_WINDOW_MS,
 } from "./noon";
 export { coalesceOutbox, flushOutbox } from "./outbox-flush";

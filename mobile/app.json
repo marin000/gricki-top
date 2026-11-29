@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Grički top",
+    "name": "Grickitop",
     "slug": "gricki-top",
     "version": "1.0.1",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.grickitop.app",
       "infoPlist": {
+        "CFBundleDisplayName": "Grički top",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -19,6 +20,7 @@
         "backgroundColor": "#F4EFDF",
         "foregroundImage": "./assets/adaptive-icon.png"
       },
+      "label": "Grički top",
       "package": "com.grickitop.app",
       "permissions": [
         "android.permission.RECORD_AUDIO",

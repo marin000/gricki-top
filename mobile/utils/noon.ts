@@ -1,4 +1,9 @@
+/** Challenge entry opens this long before noon. */
 export const TIMING_WINDOW_MS = 60_000;
+/** Challenge entry closes this long before noon (last N seconds locked). */
+export const TIMING_ENTRY_CLOSE_MS = 10_000;
+/** Armed challenge modal expires this long after noon without a tap. */
+export const TIMING_MODAL_EXPIRE_MS = 20_000;
 
 export const msUntil = (targetMs: number, nowMs: number): number =>
 	targetMs - nowMs;
@@ -48,6 +53,16 @@ export const isInsideTimingWindow = (
 	windowMs = TIMING_WINDOW_MS,
 ): boolean => {
 	return Math.abs(nowMs - noonMs) <= windowMs;
+};
+
+/** Entry window: [noon − windowMs, noon − closeMs]. */
+export const isInsideChallengeEntryWindow = (
+	nowMs: number,
+	noonMs: number,
+	windowMs = TIMING_WINDOW_MS,
+	closeMs = TIMING_ENTRY_CLOSE_MS,
+): boolean => {
+	return nowMs >= noonMs - windowMs && nowMs <= noonMs - closeMs;
 };
 
 export const hasPassedNoon = (nowMs: number, noonMs: number): boolean =>

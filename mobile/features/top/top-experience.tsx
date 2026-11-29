@@ -60,6 +60,7 @@ export const TopExperience = () => {
 	const story = top.bootstrap?.latestPublishedContent ?? null;
 	const storyUnlocked = Boolean(story) && top.noonPassed;
 	const windowSeconds = TIMING_WINDOW_MS / 1000;
+	const closeSeconds = top.entryCloseSeconds;
 
 	const openDailyStory = () => {
 		if (storyUnlocked && story) {
@@ -161,19 +162,15 @@ export const TopExperience = () => {
 				</Pressable>
 			</View>
 
-			{top.mode === "challenge" && top.challengeArmed && top.inWindow ? (
-				<View className="mt-4">
-					<Button
-						label={t("top.tapButton")}
-						onPress={() => void top.submitTap()}
-						disabled={top.isSubmitting}
-					/>
-				</View>
-			) : null}
-
 			{top.challengeAborted ? (
 				<Text className="mt-3 font-body text-sm text-red">
 					{t("top.challengeAborted")}
+				</Text>
+			) : null}
+
+			{top.challengeExpired ? (
+				<Text className="mt-3 font-body text-sm text-red">
+					{t("top.challengeExpired")}
 				</Text>
 			) : null}
 
@@ -308,10 +305,13 @@ export const TopExperience = () => {
 
 			<CannonFireOverlay
 				visible={top.fireOverlayVisible}
+				phase={top.fireOverlayPhase}
 				isFiring={top.cannon.isFiring}
 				smokeOpacity={top.cannon.smokeOpacity}
 				recoil={top.cannon.recoil}
 				flash={top.cannon.flash}
+				isSubmitting={top.isSubmitting}
+				onTap={() => void top.submitTap()}
 				onClose={top.closeFireOverlay}
 			/>
 
@@ -324,6 +324,7 @@ export const TopExperience = () => {
 			<ChallengeInfoModal
 				visible={top.challengeInfoVisible}
 				seconds={windowSeconds}
+				closeSeconds={closeSeconds}
 				beforeWindow={top.beforeWindow}
 				onClose={top.closeChallengeInfo}
 			/>
