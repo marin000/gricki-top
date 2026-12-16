@@ -1,7 +1,7 @@
 # Privacy Policy — Grički top
 
-**Last updated:** November 25, 2026  
-**Effective date:** November 25, 2026
+**Last updated:** December 16, 2026  
+**Effective date:** December 16, 2026
 
 ## 1. Who we are
 
@@ -24,6 +24,7 @@ This Privacy Policy describes how we collect, use, store, and share information 
 - We assign your device a **random identifier** and a secret token so we can sync your progress (stories read, quiz results, timing attempts, and settings) with our servers.
 - Notifications about noon are **local reminders** scheduled on your device. We do **not** use a remote push notification service for this feature.
 - We do **not** show advertisements in the App and do **not** sell your personal data.
+- The App is educational and suitable for all ages, including children under 13 (see Section 11).
 - You can delete your server-side data from the App (or by contacting us).
 
 ---
@@ -128,7 +129,17 @@ We implement reasonable technical and organizational measures designed to protec
 
 ## 11. Children
 
-Grički top is not directed at children under the age of 13 (or under 16 where applicable under local law in the EU). We do not knowingly collect personal information from children. If you believe a child has provided us with personal data, please contact us at [marinb997@gmail.com](mailto:marinb997@gmail.com) and we will take steps to delete that information.
+Grički top is an educational app and is suitable for users of all ages, including children under the age of 13. We designed the App with children’s privacy in mind:
+
+- We do **not** ask for or collect a child’s name, email address, phone number, address, photos, precise location, or any other directly identifying information.
+- There is **no account creation**, no social features, no chat, and no user-generated content.
+- We do **not** show advertisements, do **not** use advertising identifiers, and do **not** use third-party advertising or analytics SDKs.
+- We do **not** sell or share children’s data for marketing or profiling.
+- The only data associated with an installation is a random device identifier, progress and settings data (stories read, quiz results, timing attempts, preferences), and basic technical metadata, as described in Section 4. This data is used solely to operate the App.
+- The optional noon reminder is a **local** notification created on the device. Parents or guardians can enable or disable it at any time in the device settings.
+- Links to external websites or maps open outside the App only when tapped. Parents and guardians may wish to supervise this.
+
+Parents and guardians can delete all server-side data associated with the App from within the App, or by contacting us at [marinb997@gmail.com](mailto:marinb997@gmail.com). If you believe a child has provided us with personal data, please contact us and we will take steps to delete that information promptly.
 
 ---
 
