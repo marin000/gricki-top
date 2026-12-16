@@ -1,4 +1,10 @@
-export { CannonScene, FunicularScene, type FunicularTrack } from "./animations";
+export {
+	CannonScene,
+	FunicularScene,
+	type FunicularTrack,
+	QuizFinaleScene,
+	type QuizFinaleVariant,
+} from "./animations";
 export { BrandMark } from "./brand-mark";
 export { Button } from "./button";
 export { CountdownClock } from "./countdown-clock";

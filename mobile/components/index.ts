@@ -6,8 +6,10 @@ export {
 	CountdownClock,
 	EmptyState,
 	FunicularScene,
+	type FunicularTrack,
+	QuizFinaleScene,
+	type QuizFinaleVariant,
 	Screen,
 	SectionHeader,
 	Toggle,
-	type FunicularTrack,
 } from "./ui";

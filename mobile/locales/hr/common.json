@@ -152,31 +152,14 @@
 			"4": "Još malo do Gornjeg grada!",
 			"5": "Stigao si na Gornji grad!"
 		},
-		"arrival": {
-			"eyebrow": "Zagreb izbliza",
-			"title": "Mjesta koja vidiš",
-			"slides": {
-				"skyline": {
-					"title": "Krovovi i neboderi",
-					"body": "Zagreb spaja staro i novo: crvene krovove kuća i moderne tornjeve. Ovdje se u daljini vidi Cibona toranj."
-				},
-				"rooftops": {
-					"title": "Pogled preko krova",
-					"body": "S Gornjeg grada gledaš Donji grad — crvene krovove, kupole crkava i u daljini moderne zgrade."
-				},
-				"fountain": {
-					"title": "Katedrala i Medvednica",
-					"body": "U sredini grada diže se Zagrebačka katedrala. Iza nje je planina Medvednica, a na vrhu toranj na Sljemenu."
-				},
-				"stMark": {
-					"title": "Crkva sv. Marka",
-					"body": "Na Gornjem gradu. Na šarenom krovu su grbovi Zagreba i Hrvatske — zato je odmah prepoznaš."
-				},
-				"funicular": {
-					"title": "Zagrebačka uspinjača",
-					"body": "Najkraća javna uspinjača na svijetu. Za manje od minute odvede te iz Donjeg u Gornji grad, do kule Lotrščak."
-				}
-			}
+		"finale": {
+			"perfectEyebrow": "Gornji grad",
+			"perfectTitle": "Dobrodošao na Gornji grad",
+			"perfectBody": "Pogled s Lotrščaka: zeleni toranj sv. Katarine, šareni krov sv. Marka i Medvednica u daljini.",
+			"continueEyebrow": "Iz kabine uspinjače",
+			"continueTitle": "Gornji grad te čeka",
+			"continueBody": "Uspinjača se zaustavila prije vrha. Ispred još vidiš kulu Lotrščak — sutra nova prilika.",
+			"close": "Nastavi"
 		}
 	},
 	"settings": {

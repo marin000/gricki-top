@@ -6,7 +6,7 @@ import { Button, FunicularScene } from "@/components";
 import { useFunicularAnimation } from "@/hooks";
 import type { QuizResult } from "@/interface";
 
-import { GricArrivalModal } from "./gric-arrival-modal";
+import { QuizFinaleModal } from "./quiz-finale-modal";
 
 const messages = [
 	"quiz.funicular.0",
@@ -31,19 +31,19 @@ export const FunicularResult = ({
 	const { t } = useTranslation();
 	const { progress, showReview, moving, track, skipAnimation, openReview } =
 		useFunicularAnimation(result.score, { celebrate: true });
-	const [arrivalVisible, setArrivalVisible] = useState(false);
-	const arrivalOpenedRef = useRef(false);
+	const [finaleVisible, setFinaleVisible] = useState(false);
+	const finaleOpenedRef = useRef(false);
 
 	useEffect(() => {
-		if (moving || showReview || arrivalOpenedRef.current) {
+		if (moving || showReview || finaleOpenedRef.current) {
 			return;
 		}
-		arrivalOpenedRef.current = true;
-		setArrivalVisible(true);
+		finaleOpenedRef.current = true;
+		setFinaleVisible(true);
 	}, [moving, showReview]);
 
-	const closeArrival = useCallback(() => {
-		setArrivalVisible(false);
+	const closeFinale = useCallback(() => {
+		setFinaleVisible(false);
 	}, []);
 
 	if (showReview) {
@@ -121,7 +121,11 @@ export const FunicularResult = ({
 				</View>
 			</View>
 
-			<GricArrivalModal visible={arrivalVisible} onClose={closeArrival} />
+			<QuizFinaleModal
+				visible={finaleVisible}
+				score={result.score}
+				onClose={closeFinale}
+			/>
 		</View>
 	);
 };
